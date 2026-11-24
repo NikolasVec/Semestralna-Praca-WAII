@@ -52,7 +52,11 @@
                 </a>
 
                 <a href="#">MAPA</a>
-                <a href="#">VÝSLEDKY</a>
+
+                <a href="<?= $link->url('home.results') ?>">
+                    VÝSLEDKY
+                </a>
+
                 <a href="#">GALÉRIA</a>
 
             <?php endif; ?>

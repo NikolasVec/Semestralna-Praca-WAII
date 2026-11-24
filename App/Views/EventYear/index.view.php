@@ -17,6 +17,7 @@
             <th>ID</th>
             <th>Rok konania</th>
             <th>Počet účastníkov</th>
+            <th>Stav</th>
             <th>Akcie</th>
         </tr>
 
@@ -25,7 +26,11 @@
                 <td><?= e($year->getId()) ?></td>
                 <td><?= e($year->getYear()) ?></td>
                 <td><?= e($year->getPocetUcastnikov()) ?></td>
-
+                <td>
+                    <?= $year->getIsClosed() == 1
+                            ? 'Uzatvorený'
+                            : 'Otvorený' ?>
+                </td>
                 <td>
                     <a class="participant-btn"
                        href="<?= $link->url('eventYear.detail',

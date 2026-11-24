@@ -49,6 +49,11 @@ class EventYearController extends BaseController
         // Získame rok z formulára
         $year = (int)$request->post('year');
         $id = (int)$request->post('id');
+        $isClosed = (int)$request->post('is_closed');
+
+        if (!in_array($isClosed, [0, 1], true)) {
+            throw new \Framework\Http\HttpException(400);
+        }
 
         // Kontrola správnosti roka
         if ($year < 2000 || $year > 2100) {
@@ -75,6 +80,7 @@ class EventYearController extends BaseController
         // ID musí byť rovnaké ako rok konania
         $eventYear->setId($year);
         $eventYear->setYear($year);
+        $eventYear->setIsClosed($isClosed);
 
         // Uloženie pomocou ORM
         $eventYear->save();

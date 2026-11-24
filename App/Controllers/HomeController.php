@@ -80,6 +80,7 @@ class HomeController extends BaseController
         $lastName = trim((string)$request->post('last_name'));
         $email = trim((string)$request->post('email'));
         $birthDate = (string)$request->post('birth_date');
+        $category = (string)$request->post('category');
 
         // Zakladna kontrola udajov
         if ($firstName === '' || $lastName === '' ||
@@ -88,14 +89,29 @@ class HomeController extends BaseController
             throw new \Framework\Http\HttpException(400);
         }
 
-        // Ziskame najnovsi rocnik podujatia
-        $years = EventYear::getAll(orderBy: 'year DESC');
-
-        if (empty($years)) {
+        if (!in_array($category, ['muž', 'žena'], true)) {
             throw new \Framework\Http\HttpException(400);
         }
 
-        $yearId = $years[0]->getId();
+
+// Nacitame rocniky od najnovsieho
+        $years = EventYear::getAll(orderBy: 'year DESC');
+
+        $yearId = null;
+
+// Najdeme najnovsi otvoreny rocnik
+        foreach ($years as $year) {
+            if ($year->getIsClosed() === 0) {
+                $yearId = $year->getId();
+                break;
+            }
+        }
+
+// Ak neexistuje otvoreny rocnik, registraciu zamietneme
+        if ($yearId === null) {
+            throw new \Framework\Http\HttpException(400);
+        }
+
 
         // Vytvorime noveho ucastnika
         $participant = new Participant();
@@ -104,6 +120,7 @@ class HomeController extends BaseController
         $participant->setLastName($lastName);
         $participant->setEmail($email);
         $participant->setBirthDate($birthDate);
+        $participant->setCategory($category);
         $participant->setEventYearId($yearId);
         $participant->setTime(null);
 
@@ -113,5 +130,38 @@ class HomeController extends BaseController
         // Presmerovanie na potvrdenie registracie
         return $this->redirect($this->url('home.success'));
     }
+
+
+    public function results(Request $request): Response
+    {
+        // Nacitame rocniky od najnovsieho
+        $years = EventYear::getAll(orderBy: 'year DESC');
+
+        $resultsByYear = [];
+
+        foreach ($years as $year) {
+
+            // Zobrazime iba uzatvorene rocniky
+            if ($year->getIsClosed() !== 1) {
+                continue;
+            }
+
+            // Ucastnici konkretneho rocnika
+            $participants = $year->getAllRelated(
+                Participant::class,
+                'event_year_id'
+            );
+
+            $resultsByYear[] = [
+                'year' => $year,
+                'participants' => $participants
+            ];
+        }
+
+        return $this->html([
+            'resultsByYear' => $resultsByYear
+        ]);
+    }
+
 
 }

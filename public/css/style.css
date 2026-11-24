@@ -339,7 +339,8 @@ body {
 }
 
 /* Vstupne polia */
-.registration-form input {
+.registration-form input,
+.registration-form select {
     width: 100%;
     padding: 12px;
     border: 1px solid #cccccc;
@@ -419,5 +420,97 @@ body {
 .footer-auth-link:hover {
     opacity: 0.7;
 }
+
+/* Zalozky vysledkov jednotlivych rocnikov */
+
+.results-tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.results-tab {
+    padding: 10px 20px;
+    border: 1px solid #777;
+    border-radius: 5px;
+    background-color: #eee;
+    color: #000;
+    cursor: pointer;
+    font: inherit;
+}
+
+.results-tab:hover {
+    background-color: #ddd;
+}
+
+.results-tab.active {
+    background-color: #333;
+    color: white;
+}
+
+
+/* Vyhladavanie vo vysledkoch */
+
+.results-search {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 20px 0;
+    max-width: 400px;
+}
+
+.results-search input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: white;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.results-search input:focus {
+    outline: 2px solid #555;
+    outline-offset: 2px;
+}
+
+#results-no-match {
+    margin: 15px 0;
+}
+
+#results-no-match[hidden] {
+    display: none;
+}
+
+
+/* Filtrovanie vysledkov podla kategorie */
+
+.results-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px 0 25px;
+}
+
+.results-filter {
+    padding: 10px 20px;
+    border: 1px solid #777;
+    border-radius: 5px;
+    background-color: #eee;
+    color: #000;
+    cursor: pointer;
+    font: inherit;
+}
+
+.results-filter:hover {
+    background-color: #ddd;
+}
+
+.results-filter.active {
+    background-color: #333;
+    color: white;
+}
+
 
 

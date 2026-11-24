@@ -51,6 +51,24 @@ $yearId = $yearId ?? '';
                required>
 
 
+        <label for="category">Kategória</label>
+
+        <select id="category" name="category" required>
+            <option value="">Vyber kategóriu</option>
+
+            <option value="muž"
+                    <?= $participant?->getCategory() === 'muž'
+                            ? 'selected' : '' ?>>
+                Muž
+            </option>
+
+            <option value="žena"
+                    <?= $participant?->getCategory() === 'žena'
+                            ? 'selected' : '' ?>>
+                Žena
+            </option>
+        </select>
+
         <label for="event_year_id">Rok konania</label>
         <input type="number"
                id="event_year_id"

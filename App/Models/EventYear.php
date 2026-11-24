@@ -11,6 +11,7 @@ class EventYear extends Model
     protected ?int $id = null;
     protected ?int $year = null;
     protected ?int $pocet_ucastnikov = 0;
+    protected int $is_closed = 0;
 
     public function getId(): ?int
     {
@@ -26,6 +27,10 @@ class EventYear extends Model
     {
         return $this->pocet_ucastnikov;
     }
+    public function getIsClosed(): int
+    {
+        return $this->is_closed;
+    }
 
     public function setId(int $id): void
     {
@@ -35,6 +40,11 @@ class EventYear extends Model
     public function setYear(int $year): void
     {
         $this->year = $year;
+    }
+
+    public function setIsClosed(int $is_closed): void
+    {
+        $this->is_closed = $is_closed;
     }
 }
 

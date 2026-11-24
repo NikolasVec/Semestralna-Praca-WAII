@@ -57,6 +57,7 @@ class ParticipantController extends BaseController
         $firstName = trim((string)$request->post('first_name'));
         $lastName = trim((string)$request->post('last_name'));
         $email = trim((string)$request->post('email'));
+        $category = (string)$request->post('category');
         $birthDate = (string)$request->post('birth_date');
         $time = trim((string)$request->post('time'));
 
@@ -77,6 +78,11 @@ class ParticipantController extends BaseController
             throw new \Framework\Http\HttpException(400);
         }
 
+        if (!in_array($category, ['muž', 'žena'], true)) {
+            throw new \Framework\Http\HttpException(400);
+        }
+
+
         // Zistíme, či ide o úpravu alebo pridanie
         $id = (int)$request->post('id');
 
@@ -96,6 +102,7 @@ class ParticipantController extends BaseController
         $participant->setLastName($lastName);
         $participant->setEmail($email);
         $participant->setBirthDate($birthDate);
+        $participant->setCategory($category);
         $participant->setEventYearId($year);
         $participant->setTime($time === '' ? null : $time);
 

@@ -24,6 +24,16 @@
         <label for="birth-date">Dátum narodenia</label>
         <input type="date" id="birth-date" name="birth_date" required>
 
+
+        <label for="category">Kategória</label>
+
+        <select id="category" name="category" required>
+            <option value="">Vyber kategóriu</option>
+            <option value="muž">Muž</option>
+            <option value="žena">Žena</option>
+        </select>
+
+
         <button type="submit">REGISTROVAŤ SA</button>
 
     </form>

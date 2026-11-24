@@ -11,6 +11,7 @@ class Participant extends Model
     protected ?string $last_name = null;
     protected ?string $email = null;
     protected ?string $birth_date = null;
+    protected ?string $category = null;
     protected ?int $event_year_id = null;
     protected ?string $time = null;
 
@@ -37,6 +38,15 @@ class Participant extends Model
     public function getBirthDate(): ?string
     {
         return $this->birth_date;
+    }
+    public function getCategory(): ?string
+    {
+        return $this->category;
+    }
+
+    public function setCategory(?string $category): void
+    {
+        $this->category = $category;
     }
 
     public function getEventYearId(): ?int

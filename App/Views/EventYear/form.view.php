@@ -31,6 +31,24 @@ $isEdit = $eventYear !== null;
                value="<?= e($eventYear?->getYear() ?? '') ?>"
                required>
 
+
+        <label for="is_closed">Stav ročníka:</label>
+
+        <select id="is_closed" name="is_closed">
+            <option value="0"
+                    <?= ($eventYear?->getIsClosed() ?? 0) == 0
+                            ? 'selected' : '' ?>>
+                Otvorený
+            </option>
+
+            <option value="1"
+                    <?= ($eventYear?->getIsClosed() ?? 0) == 1
+                            ? 'selected' : '' ?>>
+                Uzatvorený
+            </option>
+        </select>
+
+
         <button type="submit">
             <?= $isEdit ? 'Uložiť zmeny' : 'Pridať ročník' ?>
         </button>
