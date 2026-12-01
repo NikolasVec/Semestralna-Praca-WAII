@@ -3,7 +3,16 @@
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \App\Models\EventYear $eventYear */
 /** @var \App\Models\Participant[] $participants */
+/** @var \App\Models\User $user */
 ?>
+
+<?php
+$identity = $user->getIdentity();
+
+$isAdmin = $identity instanceof \App\Models\User
+        && $identity->getRole() === 'admin';
+?>
+
 
 <section class="information">
 
@@ -16,6 +25,7 @@
 
     <h2>Zoznam účastníkov</h2>
 
+    <?php if ($isAdmin): ?>
     <a class="participant-btn"
        href="<?= $link->url('participant.add', [
            'event_year_id' => $eventYear->getId(),
@@ -23,14 +33,16 @@
        ]) ?>">
         Pridať účastníka
     </a>
-
+    <?php endif; ?>
     <table border="1" cellpadding="10">
         <tr>
             <th>Meno</th>
             <th>Priezvisko</th>
             <th>E-mail</th>
             <th>Čas</th>
+            <?php if ($isAdmin): ?>
             <th>Akcie</th>
+            <?php endif; ?>
         </tr>
 
         <?php foreach ($participants as $participant): ?>
@@ -41,6 +53,7 @@
                 <td>
                     <?= e($participant->getTime() ?? 'Bez výsledku') ?>
                 </td>
+                <?php if ($isAdmin): ?>
                 <td>
                     <a class="participant-btn"
                        href="<?= $link->url('participant.edit', [
@@ -68,6 +81,7 @@
                         </button>
                     </form>
                 </td>
+                <?php endif; ?>
             </tr>
         <?php endforeach; ?>
     </table>

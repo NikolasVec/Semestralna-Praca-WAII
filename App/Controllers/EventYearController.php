@@ -7,21 +7,46 @@ use App\Models\Participant;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
+use App\Models\User;
+use Framework\Http\HttpException;
 
 class EventYearController extends BaseController
 {
+
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn()
-            && in_array($action, [
-                'index',
-                'detail',
-                'add',
-                'edit',
-                'save',
-                'delete'
-            ], true);
+        // Kontrola prihlasenia
+        if (!$this->user->isLoggedIn()) {
+            return false;
+        }
+
+        // Ziskame prihlaseneho pouzivatela
+        $identity = $this->user->getIdentity();
+
+        if (!$identity instanceof User) {
+            throw new HttpException(403);
+        }
+
+        // Zistime rolu
+        $role = $identity->getRole();
+
+        // Administrator ma pristup ku vsetkym akciam
+        if ($role === 'admin') {
+            return true;
+        }
+
+        // Organizator moze zobrazit zoznam a detail rocnika
+        if (
+            $role === 'organizer' &&
+            in_array($action, ['index', 'detail'], true)
+        ) {
+            return true;
+        }
+
+        // Ostatne operacie su zakazane
+        throw new HttpException(403);
     }
+
     public function index(Request $request): Response
     {
         // Načítame všetky ročníky z databázy

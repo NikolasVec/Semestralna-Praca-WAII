@@ -2,15 +2,26 @@
 <?php
 /** @var \App\Models\Participant[] $participants */
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \App\Models\User $user */
 ?>
+
+<?php
+$identity = $user->getIdentity();
+
+$isAdmin = $identity instanceof \App\Models\User
+        && $identity->getRole() === 'admin';
+?>
+
 
 <section class="information">
     <h1>Zoznam účastníkov</h1>
 
+    <?php if ($isAdmin): ?>
     <a class="participant-btn"
        href="<?= $link->url('participant.add') ?>">
         Pridať účastníka
     </a>
+    <?php endif; ?>
 
     <table border="1" cellpadding="10">
         <tr>
@@ -21,7 +32,9 @@
             <th>Dátum narodenia</th>
             <th>Rok</th>
             <th>Čas</th>
+            <?php if ($isAdmin): ?>
             <th>Akcie</th>
+            <?php endif; ?>
         </tr>
 
         <?php foreach ($participants as $participant): ?>
@@ -34,12 +47,13 @@
                 <td><?= e($participant->getEventYearId()) ?></td>
                 <td><?= e($participant->getTime()) ?></td>
 
-                <td>
-                    <a class="participant-btn"
-                       href="<?= $link->url('participant.edit',
-                               ['id' => $participant->getId()]) ?>">
-                        Upraviť
-                    </a>
+                <?php if ($isAdmin): ?>
+                    <td>
+                        <a class="participant-btn"
+                           href="<?= $link->url('participant.edit',
+                                   ['id' => $participant->getId()]) ?>">
+                            Upraviť
+                        </a>
 
                     <form method="post"
                           action="<?= $link->url('participant.delete') ?>"
@@ -54,7 +68,8 @@
                             Vymazať
                         </button>
                     </form>
-                </td>
+                    </td>
+                <?php endif; ?>
             </tr>
         <?php endforeach; ?>
     </table>

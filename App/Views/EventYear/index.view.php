@@ -1,16 +1,26 @@
 <?php
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \App\Models\EventYear[] $years */
+/** @var \App\Models\User $user */
+?>
+
+<?php
+$identity = $user->getIdentity();
+
+$isAdmin = $identity instanceof \App\Models\User
+        && $identity->getRole() === 'admin';
 ?>
 
 <section class="information">
 
     <h1>Ročníky podujatia</h1>
 
-    <a class="participant-btn"
-       href="<?= $link->url('eventYear.add') ?>">
-        Pridať ročník
-    </a>
+    <?php if ($isAdmin): ?>
+        <a class="participant-btn"
+           href="<?= $link->url('eventYear.add') ?>">
+            Pridať ročník
+        </a>
+    <?php endif; ?>
 
     <table border="1" cellpadding="10">
         <tr>
@@ -37,6 +47,7 @@
                            ['id' => $year->getId()]) ?>">
                         Zobraziť účastníkov
                     </a>
+                    <?php if ($isAdmin): ?>
                     <a class="participant-btn"
                        href="<?= $link->url('eventYear.edit',
                            ['id' => $year->getId()]) ?>">
@@ -61,6 +72,8 @@
                             Vymazať
                         </button>
                     </form>
+                    <?php endif; ?>
+
                 </td>
 
             </tr>

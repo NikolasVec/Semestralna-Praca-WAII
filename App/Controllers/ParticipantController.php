@@ -7,21 +7,44 @@ use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 use App\Models\EventYear;
+use App\Models\User;
+use Framework\Http\HttpException;
 
 class ParticipantController extends BaseController
 {
 
+
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn()
-            && in_array($action, [
-                'index',
-                'add',
-                'edit',
-                'save',
-                'delete'
-            ], true);
+        // Kontrola prihlasenia
+        if (!$this->user->isLoggedIn()) {
+            return false;
+        }
+
+        // Ziskanie identity prihlaseneho pouzivatela
+        $identity = $this->user->getIdentity();
+
+        if (!$identity instanceof User) {
+            throw new HttpException(403);
+        }
+
+        // Zistenie roly prihlaseneho pouzivatela
+        $role = $identity->getRole();
+
+        // Administrator ma pristup ku vsetkym akciam
+        if ($role === 'admin') {
+            return true;
+        }
+
+        // Organizator moze iba zobrazovat ucastnikov
+        if ($role === 'organizer' && $action === 'index') {
+            return true;
+        }
+
+        // Ostatne operacie su zakazane
+        throw new HttpException(403);
     }
+
 
     public function index(Request $request): Response
     {
