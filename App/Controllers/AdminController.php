@@ -25,10 +25,30 @@ class AdminController extends BaseController
      * @param string $action The name of the action to authorize.
      * @return bool Returns true if the user is logged in; false otherwise.
      */
+
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn();
+        // Kontrola, ci je pouzivatel prihlaseny
+        if (!$this->user->isLoggedIn()) {
+            return false;
+        }
+
+        // Ziskame identitu prihlaseneho pouzivatela
+        $identity = $this->user->getIdentity();
+
+        // Overime, ci ide o pouzivatela z nasej databazy
+        if (!$identity instanceof \App\Models\User) {
+            return false;
+        }
+
+        // Pristup maju iba admin a organizator
+        return in_array(
+            $identity->getRole(),
+            ['admin', 'organizer'],
+            true
+        );
     }
+
 
     /**
      * Displays the index page of the admin panel.

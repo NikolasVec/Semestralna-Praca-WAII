@@ -14,6 +14,8 @@ Návštevník: Môže sa registrovať/odhlásiť na beh, prezerať informácie o
 
 Administrátor: Má prístup k administrátorskému rozhraniu, kde môže spravovať registrácie účastníkov, pridávať a upravovať informácie o podujatí, galériu fotiek, mapu trate a sponzorov.
 
+Organizátor: Má prístup k administrátorskému rozhraniu, v ktorom môže prezerať registrovaných účastníkov, jednotlivé ročníky podujatia a ich detaily. Nemá oprávnenie pridávať, upravovať ani vymazávať údaje.
+
 ## Prípady použitia podľa rolí
 Návštevník:
 - Prezerať informácie o podujatí (dátum, miesto, program, pravidlá)
@@ -27,6 +29,32 @@ Administrátor:
 - Spravovať galériu fotiek (pridať, upraviť, odstrániť)
 - Spravovať mapu trate a sponzorov (pridať, upraviť, odstrániť)
 
+Organizátor:
+- Prezerať registrovaných účastníkov
+- Prezerať jednotlivé ročníky podujatia a ich detaily
+- Prezerať informácie o účastníkoch a ich výsledkoch
+
+## Testovacie prihlasovacie údaje
+
+Na overenie autentifikácie a autorizácie sú vytvorené dva testovacie používateľské účty.
+
+**Administrátor**
+
+Prihlasovacie meno: admin
+
+Heslo: BehPoPivoAdmin2026!
+
+Rola: admin
+
+**Organizátor**
+
+Prihlasovacie meno: organizator
+
+Heslo: BehPoPivoOrg2026!
+
+Rola: organizer
+
+Tieto účty slúžia výhradne na testovacie účely. Heslá sú v databáze uložené v hashovanej podobe.
 ## Plánované entity
 - Bežec: Reprezentuje účastníka podujatia. Atribúty: ID, meno, priezvisko, dátum narodenia, pohlavie, email, ID_roka, čas.
 - RokKonania: Reprezentuje rok konania podujatia. Atribúty: ID_roka, dátum konania, počet učastníkov.
