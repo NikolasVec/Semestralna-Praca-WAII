@@ -36,6 +36,10 @@
                     ADMIN PANEL
                 </a>
 
+                <a href="<?= $link->url('user.index') ?>">
+                    POUŽÍVATELIA
+                </a>
+
                 <a href="<?= $link->url('eventYear.index') ?>">
                     ROČNÍKY
                 </a>
