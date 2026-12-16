@@ -513,4 +513,358 @@ body {
 }
 
 
+/* MAPA TRATE */
+
+.map-page {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.map-page h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.map-page p {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.map-container {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 10px;
+    border: 2px solid #333;
+}
+
+.race-map-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+
+/* STANOVISTIA NA MAPE */
+
+.map-checkpoint {
+    position: absolute;
+    transform: translate(-50%, -50%);
+
+    width: 36px;
+    height: 36px;
+
+    border: 2px solid white;
+    border-radius: 50%;
+
+    background-color: #f9cc41;
+    color: black;
+
+    font-weight: bold;
+    font-size: 15px;
+
+    cursor: pointer;
+    z-index: 2;
+}
+
+.map-checkpoint:hover {
+    background-color: #ff9800;
+    transform: translate(-50%, -50%) scale(1.15);
+}
+
+.checkpoint-info {
+    margin-top: 20px;
+    padding: 20px;
+
+    background-color: #eee;
+    border-radius: 8px;
+}
+
+.checkpoint-info h2 {
+    margin-bottom: 10px;
+}
+
+.checkpoint-info[hidden] {
+    display: none;
+}
+
+/* Administratorske ovladanie mapy */
+
+.map-admin-actions {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.map-admin-button {
+    display: inline-block;
+    padding: 12px 22px;
+    background-color: #f9cc41;
+    color: #000;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.map-admin-button:hover {
+    background-color: #ff9800;
+}
+
+/* Formular na pridavanie stanovist */
+
+.map-editor {
+    cursor: crosshair;
+}
+
+.checkpoint-preview {
+    position: absolute;
+    transform: translate(-50%, -50%);
+
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: #f9cc41;
+    color: #000;
+
+    border: 2px solid white;
+    border-radius: 50%;
+
+    font-size: 24px;
+    font-weight: bold;
+
+    pointer-events: none;
+    z-index: 3;
+}
+
+.checkpoint-preview[hidden] {
+    display: none;
+}
+
+.checkpoint-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    max-width: 550px;
+    margin: 30px auto;
+}
+
+.checkpoint-form input,
+.checkpoint-form select,
+.checkpoint-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: white;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.checkpoint-form label {
+    font-weight: bold;
+}
+
+.checkpoint-form button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* Fotografia stanovista */
+
+.checkpoint-image {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    max-height: 400px;
+    object-fit: cover;
+
+    margin: 20px auto;
+    border-radius: 10px;
+}
+
+/* Odkaz na Google Maps */
+
+.checkpoint-maps-link {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 12px 20px;
+
+    background-color: #f9cc41;
+    color: #000;
+
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.checkpoint-maps-link:hover {
+    background-color: #ff9800;
+}
+
+/* Skryvanie nepouzitych prvkov */
+
+.checkpoint-image[hidden],
+.checkpoint-maps-link[hidden] {
+    display: none;
+}
+
+
+/* Administratorske tlacidla v detaile stanovista */
+
+.checkpoint-admin-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.checkpoint-delete-button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 6px;
+    background-color: #b3261e;
+    color: white;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.checkpoint-delete-button:hover {
+    background-color: #8e1e18;
+}
+
+#checkpoint-edit[hidden] {
+    display: none;
+}
+
+
+/* Responzivita mapy */
+
+@media (max-width: 600px) {
+    .map-page {
+        margin: 20px auto;
+        padding: 10px;
+    }
+
+    .map-checkpoint,
+    .checkpoint-preview {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+    }
+
+    .checkpoint-preview {
+        font-size: 18px;
+    }
+
+    .checkpoint-info {
+        padding: 15px;
+    }
+
+    .checkpoint-admin-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .checkpoint-admin-controls a,
+    .checkpoint-admin-controls button {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+    }
+}
+
+
+/* MAPA A DETAIL STANOVISTA VEDLA SEBA */
+
+.map-page {
+    max-width: 1400px;
+}
+
+.map-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 25px;
+    align-items: start;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.map-layout .map-container {
+    width: 100%;
+    min-width: 0;
+}
+
+.map-details {
+    min-width: 0;
+}
+
+.map-details .checkpoint-info {
+    margin-top: 0;
+}
+
+.map-details .checkpoint-image {
+    width: 100%;
+    max-height: 350px;
+    object-fit: cover;
+}
+
+/* MOBILNE ZOBRAZENIE */
+
+@media (max-width: 850px) {
+    .map-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .map-details {
+        width: 100%;
+    }
+
+    .map-details .checkpoint-info {
+        margin-top: 15px;
+    }
+}
+
+.map-placeholder {
+    padding: 30px 20px;
+    background-color: #eee;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.map-placeholder h2 {
+    margin-bottom: 12px;
+}
+
+.map-placeholder[hidden] {
+    display: none;
+}
+
+/* Zmensit medzeru nad nadpisom MAPA TRATE */
+
+@media (min-width: 851px) {
+    .map-page {
+        margin-top: 10px;
+        padding-top: 10px;
+    }
+
+    .map-page h1 {
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+}
+
+
+
+
+
+
 

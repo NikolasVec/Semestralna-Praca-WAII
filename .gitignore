@@ -1,1 +1,15 @@
+
+# PHPStorm
 .idea
+
+# Lokalne zalohy databazy
+/docker/backup/
+
+# Lokalne konfiguracne subory
+.env
+.env.local
+
+# Systemove subory
+.DS_Store
+Thumbs.db
+

@@ -48,6 +48,11 @@
                     ÚČASTNÍCI
                 </a>
 
+                <a href="<?= $link->url('home.map') ?>">
+                    MAPA
+                </a>
+
+
             <?php else: ?>
 
                 <!-- Navigacia bezneho navstevnika -->
@@ -55,7 +60,9 @@
                     REGISTRÁCIA
                 </a>
 
-                <a href="#">MAPA</a>
+                <a href="<?= $link->url('home.map') ?>">
+                    MAPA
+                </a>
 
                 <a href="<?= $link->url('home.results') ?>">
                     VÝSLEDKY

@@ -7,6 +7,7 @@ use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 use App\Models\EventYear;
 use App\Models\Participant;
+use App\Models\Checkpoint;
 
 /**
  * Class HomeController
@@ -131,7 +132,6 @@ class HomeController extends BaseController
         return $this->redirect($this->url('home.success'));
     }
 
-
     public function results(Request $request): Response
     {
         // Nacitame rocniky od najnovsieho
@@ -162,6 +162,22 @@ class HomeController extends BaseController
             'resultsByYear' => $resultsByYear
         ]);
     }
+
+
+    public function map(Request $request): Response
+    {
+        // Nacitame stanovistia z databazy podla poradia
+        $checkpoints = Checkpoint::getAll(
+            orderBy: 'sort_order ASC'
+        );
+
+        // Posleme stanovistia do HTML sablony
+        return $this->html([
+            'checkpoints' => $checkpoints
+        ]);
+    }
+
+
 
 
 }
