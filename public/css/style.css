@@ -863,6 +863,248 @@ body {
 }
 
 
+/* ==================================
+   GALERIA - ALBUMY PODLA ROKOV
+================================== */
+
+.gallery-page {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 20px;
+}
+
+.gallery-page h1 {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.gallery-intro {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.gallery-albums {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.gallery-album {
+    overflow: hidden;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s ease;
+}
+
+.gallery-album:hover {
+    transform: translateY(-4px);
+}
+
+.gallery-album-cover {
+    height: 190px;
+    background: linear-gradient(135deg, #f9cc41, #e99b22);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gallery-album-year {
+    font-size: 64px;
+    font-weight: 900;
+    color: #222;
+}
+
+.gallery-album-info {
+    padding: 18px;
+    text-align: center;
+}
+
+.gallery-album-info h2 {
+    margin: 0 0 8px;
+}
+
+.gallery-album-info p {
+    margin: 0;
+    color: #666;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+    .gallery-albums {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* MOBIL */
+
+@media (max-width: 600px) {
+    .gallery-albums {
+        grid-template-columns: 1fr;
+    }
+
+    .gallery-album-cover {
+        height: 160px;
+    }
+}
+
+
+/* Klikatelne albumy */
+
+.gallery-album {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Stranka konkretneho albumu */
+
+.gallery-back {
+    display: inline-block;
+    margin-bottom: 25px;
+    color: #222;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.gallery-back:hover {
+    text-decoration: underline;
+}
+
+.gallery-empty {
+    padding: 35px 20px;
+    text-align: center;
+    background: #f5f5f5;
+    border-radius: 10px;
+}
+
+/* Mriezka fotografii */
+
+.gallery-photos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.gallery-photo {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #eee;
+}
+
+.gallery-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.25s ease;
+}
+
+.gallery-photo:hover img {
+    transform: scale(1.05);
+}
+
+@media (max-width: 900px) {
+    .gallery-photos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .gallery-photos {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ADMIN - NAHRAVANIE FOTOGRAFII */
+
+.gallery-upload-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    max-width: 600px;
+    margin: 30px auto;
+
+    padding: 30px;
+    background: #fff;
+    border-radius: 12px;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+}
+
+.gallery-upload-form label {
+    font-weight: bold;
+}
+
+.gallery-upload-form select,
+.gallery-upload-form input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.gallery-upload-help {
+    font-size: 14px;
+    color: #666;
+}
+
+@media (max-width: 600px) {
+    .gallery-upload-form {
+        padding: 20px;
+    }
+}
+
+/* Tlacidlo pre spravu galerie */
+
+.gallery-admin-actions {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+
+/* GALERIA - SPRAVA FOTOGRAFII */
+
+.gallery-photo-item {
+    min-width: 0;
+}
+
+.gallery-delete-form {
+    margin-top: 10px;
+}
+
+.gallery-delete-button {
+    display: block;
+    width: 100%;
+    padding: 10px 15px;
+
+    background: #b3261e;
+    color: #fff;
+
+    border: none;
+    border-radius: 6px;
+
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+}
+
+.gallery-delete-button:hover {
+    background: #8e1e18;
+}
+
+
+
 
 
 

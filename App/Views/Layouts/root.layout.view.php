@@ -52,6 +52,11 @@
                     MAPA
                 </a>
 
+                <a href="<?= $link->url('home.gallery') ?>">
+                    GALÉRIA
+                </a>
+
+
 
             <?php else: ?>
 
@@ -68,7 +73,10 @@
                     VÝSLEDKY
                 </a>
 
-                <a href="#">GALÉRIA</a>
+                <a href="<?= $link->url('home.gallery') ?>">
+                    GALÉRIA
+                </a>
+
 
             <?php endif; ?>
 

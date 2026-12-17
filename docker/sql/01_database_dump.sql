@@ -58,6 +58,23 @@ CREATE TABLE `event_years` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `gallery_photos`
+--
+
+DROP TABLE IF EXISTS `gallery_photos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `gallery_photos` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `event_year_id` int(11) NOT NULL,
+  `file_path` varchar(255) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_gallery_photo_event_year` (`event_year_id`),
+  CONSTRAINT `fk_gallery_photo_event_year` FOREIGN KEY (`event_year_id`) REFERENCES `event_years` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `participants`
 --
 
@@ -171,4 +188,4 @@ CREATE TABLE `users` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-12-16 14:28:12
+-- Dump completed on 2026-12-17 12:39:32

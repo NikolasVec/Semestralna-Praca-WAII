@@ -8,6 +8,7 @@ use Framework\Http\Responses\Response;
 use App\Models\EventYear;
 use App\Models\Participant;
 use App\Models\Checkpoint;
+use App\Models\GalleryPhoto;
 
 /**
  * Class HomeController
@@ -176,6 +177,52 @@ class HomeController extends BaseController
             'checkpoints' => $checkpoints
         ]);
     }
+
+    public function gallery(Request $request): Response
+    {
+        // Nacitame vsetky rocniky od najnovsieho
+        $years = EventYear::getAll(
+            orderBy: 'year DESC'
+        );
+
+        return $this->html([
+            'years' => $years
+        ]);
+    }
+
+    public function album(Request $request): Response
+    {
+        // Ziskame rok z URL
+        $year = (int)$request->get('year');
+
+        if ($year <= 0) {
+            throw new HttpException(400);
+        }
+
+        // Najdeme rocnik v databaze
+        $eventYear = EventYear::getAll(
+            '`year` = ?',
+            [$year]
+        )[0] ?? null;
+
+        if ($eventYear === null) {
+            throw new HttpException(404);
+        }
+
+        // Nacitame fotografie daneho rocnika
+        $photos = GalleryPhoto::getAll(
+            '`event_year_id` = ?',
+            [$eventYear->getId()],
+            'id DESC'
+        );
+
+        return $this->html([
+            'eventYear' => $eventYear,
+            'photos' => $photos
+        ]);
+    }
+
+
 
 
 
