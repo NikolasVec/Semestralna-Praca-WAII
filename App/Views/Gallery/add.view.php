@@ -13,6 +13,7 @@
     </p>
 
     <form
+            id="gallery-upload-form"
         action="<?= $link->url('gallery.upload') ?>"
         method="post"
         enctype="multipart/form-data"
@@ -65,6 +66,8 @@
             Nahrať fotografie
         </button>
 
+        <p id="gallery-upload-status" role="status" aria-live="polite"></p>
+
         <a href="<?= $link->url('home.gallery') ?>">
             Späť na galériu
         </a>
@@ -72,4 +75,9 @@
     </form>
 
 </section>
+
+<script
+        src="<?= $link->asset('js/gallery-upload.js') ?>"
+        defer
+></script>
 

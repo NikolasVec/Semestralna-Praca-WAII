@@ -1261,6 +1261,18 @@ body {
     object-fit: contain;
 }
 
+/* Chybove hlasenie pri registracii */
+
+.registration-error {
+    background-color: #fde8e8;
+    color: #9b1c1c;
+    border: 1px solid #f5b5b5;
+    border-radius: 6px;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    font-size: 15px;
+}
+
 
 
 

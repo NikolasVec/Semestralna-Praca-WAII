@@ -29,11 +29,18 @@
             <label for="runner-search">Vyhľadať bežca:</label>
 
             <input
-                type="search"
-                id="runner-search"
-                placeholder="Zadaj meno alebo priezvisko..."
-                autocomplete="off"
+                    type="search"
+                    id="runner-search"
+                    placeholder="Zadaj meno alebo priezvisko..."
+                    autocomplete="off"
+                    maxlength="100"
+                    data-endpoint="<?= htmlspecialchars(
+                            $link->url('home.searchResults'),
+                            ENT_QUOTES,
+                            'UTF-8'
+                    ) ?>"
             >
+
         </div>
 
         <div class="results-filters">

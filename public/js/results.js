@@ -1,198 +1,221 @@
 
 document.addEventListener('DOMContentLoaded', () => {
-    const tables = document.querySelectorAll('.results-table');
 
-    tables.forEach(table => {
-        const tbody = table.querySelector('tbody');
-        const rows = Array.from(tbody.querySelectorAll('tr'));
+    const tabs = document.querySelectorAll('.results-tab');
+    const yearSections = document.querySelectorAll('.results-year');
 
-        // Zoradenie bezcov podla casu
-        rows.sort((a, b) => {
-            const timeA = a.dataset.time;
-            const timeB = b.dataset.time;
+    const searchInput = document.getElementById('runner-search');
+    const noMatchMessage = document.getElementById('results-no-match');
+    const categoryButtons = document.querySelectorAll('.results-filter');
 
-            if (!timeA && !timeB) return 0;
-            if (!timeA) return 1;
-            if (!timeB) return -1;
+    if (!searchInput || tabs.length === 0) {
+        return;
+    }
 
-            return timeA.localeCompare(timeB);
+    let selectedYear = tabs[0].dataset.year;
+    let selectedCategory = 'all';
+
+    let searchTimeout = null;
+    let currentRequest = null;
+
+    // Vytvorenie URL pre AJAX
+    function getSearchUrl() {
+        const url = new URL(
+            searchInput.dataset.endpoint,
+            window.location.href
+        );
+
+        url.searchParams.set('year', selectedYear);
+        url.searchParams.set('search', searchInput.value.trim());
+        url.searchParams.set('category', selectedCategory);
+
+        return url.toString();
+    }
+
+    // Zobrazenie vybraneho rocnika
+    function showYear(year) {
+        selectedYear = year;
+
+        yearSections.forEach(section => {
+            section.style.display =
+                section.dataset.year === year ? 'block' : 'none';
         });
 
-        // Aktualizacia poradia a riadkov tabulky
-        let position = 1;
+        tabs.forEach(tab => {
+            const active = tab.dataset.year === year;
 
-        rows.forEach(row => {
-            const positionCell = row.querySelector('.runner-position');
+            tab.classList.toggle('active', active);
+            tab.setAttribute('aria-pressed', String(active));
+        });
+    }
 
-            if (row.dataset.time) {
-                positionCell.textContent = position + '.';
-                position++;
+    // Oznacenie vybranej kategorie
+    function showCategory(category) {
+        selectedCategory = category;
+
+        categoryButtons.forEach(button => {
+            const active = button.dataset.category === category;
+
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-pressed', String(active));
+        });
+    }
+
+    // Zobrazenie vysledkov z JSON odpovede
+    function renderResults(results) {
+
+        const activeSection = Array.from(yearSections)
+            .find(section => section.dataset.year === selectedYear);
+
+        if (!activeSection) {
+            return;
+        }
+
+        const tbody = activeSection.querySelector(
+            '.results-table tbody'
+        );
+
+        if (!tbody) {
+            return;
+        }
+
+        // Odstranime predchadzajuce riadky
+        tbody.replaceChildren();
+
+
+        results.forEach(runner => {
+
+            const row = document.createElement('tr');
+
+            const positionCell = document.createElement('td');
+            positionCell.className = 'runner-position';
+
+            const nameCell = document.createElement('td');
+            const timeCell = document.createElement('td');
+
+
+            // Zobrazime povodne celkove poradie zo servera
+            if (runner.position != null) {
+                positionCell.textContent = runner.position + '.';
             } else {
                 positionCell.textContent = '—';
             }
 
+
+            nameCell.textContent = runner.name || '';
+            timeCell.textContent = runner.time || 'Bez času';
+
+            row.dataset.time = runner.time || '';
+            row.dataset.category = runner.category || '';
+
+            row.appendChild(positionCell);
+            row.appendChild(nameCell);
+            row.appendChild(timeCell);
+
             tbody.appendChild(row);
         });
-    });
 
-// Ziskame tlacidla a jednotlive rocniky
-    const tabs = document.querySelectorAll('.results-tab');
-    const yearSections = document.querySelectorAll('.results-year');
-
-// Funkcia na zobrazenie vybraneho rocnika
-    function showYear(selectedYear) {
-
-        yearSections.forEach(section => {
-            const year = section.dataset.year;
-
-            if (year === selectedYear) {
-                section.style.display = 'block';
-            } else {
-                section.style.display = 'none';
-            }
-        });
-
-        tabs.forEach(tab => {
-            const year = tab.dataset.year;
-
-            if (year === selectedYear) {
-                tab.classList.add('active');
-                tab.setAttribute('aria-pressed', 'true');
-            } else {
-                tab.classList.remove('active');
-                tab.setAttribute('aria-pressed', 'false');
-            }
-        });
+        if (noMatchMessage) {
+            noMatchMessage.hidden = results.length > 0;
+        }
     }
 
-// Spracovanie kliknutia na rocnik
-    tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            showYear(tab.dataset.year);
+    // AJAX nacitanie vysledkov zo servera
+    async function loadResults() {
 
-            // Po zmene rocnika opat vyfiltrujeme bezcov
-            filterRunners();
-        });
+        // Zrusime starsiu poziadavku
+        if (currentRequest) {
+            currentRequest.abort();
+        }
 
-    });
+        const controller = new AbortController();
+        currentRequest = controller;
 
-// Pri otvoreni stranky zobrazime najnovsi rocnik
-    if (tabs.length > 0) {
-        showYear(tabs[0].dataset.year);
-    }
+        const requestYear = selectedYear;
+        const url = getSearchUrl();
 
-// Vyhladavanie bezcov podla mena a priezviska
-    const searchInput = document.getElementById('runner-search');
-    const noMatchMessage = document.getElementById('results-no-match');
-
-// Tlacidla na filtrovanie kategorii
-    const categoryButtons = document.querySelectorAll('.results-filter');
-
-// Aktualne vybrana kategoria
-    let selectedCategory = 'all';
-
-// Reakcia na kliknutie na kategoriu
-    categoryButtons.forEach(button => {
-        button.addEventListener('click', () => {
-
-            selectedCategory = button.dataset.category;
-
-            // Oznacime aktivne tlacidlo
-            categoryButtons.forEach(btn => {
-                const isActive = btn === button;
-
-                btn.classList.toggle('active', isActive);
-                btn.setAttribute('aria-pressed', String(isActive));
+        try {
+            const response = await fetch(url, {
+                method: 'GET',
+                signal: controller.signal,
+                headers: {
+                    'Accept': 'application/json'
+                }
             });
 
-            // Znovu vyfiltrujeme bezcov
-            filterRunners();
+            if (!response.ok) {
+                throw new Error(
+                    'Server vratil chybu: ' + response.status
+                );
+            }
+
+            const data = await response.json();
+
+            // Overime, ci je odpoved stale aktualna
+            if (
+                currentRequest !== controller ||
+                String(data.year) !== requestYear ||
+                !Array.isArray(data.results)
+            ) {
+                return;
+            }
+
+            renderResults(data.results);
+
+        } catch (error) {
+
+            // Zrusena poziadavka nie je chyba
+            if (error.name === 'AbortError') {
+                return;
+            }
+
+            console.error('Chyba nacitania vysledkov:', error);
+
+            if (noMatchMessage) {
+                noMatchMessage.textContent =
+                    'Nepodarilo sa načítať výsledky. Skúste to znova.';
+                noMatchMessage.hidden = false;
+            }
+
+        } finally {
+            if (currentRequest === controller) {
+                currentRequest = null;
+            }
+        }
+    }
+
+    // Nacitanie s kratkym oneskorenim pri pisani
+    function scheduleSearch() {
+        clearTimeout(searchTimeout);
+
+        searchTimeout = setTimeout(() => {
+            loadResults();
+        }, 300);
+    }
+
+    // Prepnutie rocnika
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            clearTimeout(searchTimeout);
+            showYear(tab.dataset.year);
+            loadResults();
         });
     });
 
-// Upravi text pre porovnavanie bez ohladu na velke pismena a diakritiku
-    function normalizeText(text) {
-        return text
-            .toLocaleLowerCase('sk')
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '');
-    }
-
-
-    function filterRunners() {
-        if (!searchInput) {
-            return;
-        }
-
-        const searchText = normalizeText(searchInput.value.trim());
-
-        // Zistime aktualne zobrazeny rocnik
-        const activeYear = Array.from(
-            document.querySelectorAll('.results-year')
-        ).find(section => section.style.display !== 'none');
-
-        if (!activeYear) {
-            if (noMatchMessage) {
-                noMatchMessage.hidden = true;
-            }
-            return;
-        }
-
-        const rows = activeYear.querySelectorAll('.results-table tbody tr');
-
-        let visibleCount = 0;
-
-        let position = 1;
-
-        rows.forEach(row => {
-            // Meno a priezvisko z druheho stlpca
-            const name = normalizeText(row.cells[1].textContent);
-
-            // Kategoria ulozena v HTML data atribute
-            const category = row.dataset.category;
-
-            // Kontrola mena
-            const matchesSearch = name.includes(searchText);
-
-            // Kontrola kategorie
-            const matchesCategory =
-                selectedCategory === 'all' ||
-                category === selectedCategory;
-
-            // Bezec sa zobrazi iba pri splneni oboch podmienok
-            const isVisible = matchesSearch && matchesCategory;
-
-            row.hidden = !isVisible;
-            row.style.display = isVisible ? '' : 'none';
-
-
-            if (isVisible) {
-                visibleCount++;
-
-                const positionCell = row.querySelector('.runner-position');
-
-                if (row.dataset.time) {
-                    positionCell.textContent = position + '.';
-                    position++;
-                } else {
-                    positionCell.textContent = '—';
-                }
-            }
-
+    // Prepnutie kategorie
+    categoryButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            clearTimeout(searchTimeout);
+            showCategory(button.dataset.category);
+            loadResults();
         });
+    });
 
-        // Sprava, ak filter nenasiel ziadneho bezca
-        if (noMatchMessage) {
-            noMatchMessage.hidden = visibleCount > 0;
-        }
-    }
+    // Vyhladavanie pocas pisania
+    searchInput.addEventListener('input', scheduleSearch);
 
-
-// Vyhladavanie pocas pisania
-    if (searchInput) {
-        searchInput.addEventListener('input', filterRunners);
-    }
-
-    filterRunners();
-
+    // Pociatocne nastavenie
+    showYear(selectedYear);
+    showCategory(selectedCategory);
+    loadResults();
 });

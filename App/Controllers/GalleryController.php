@@ -198,12 +198,26 @@ class GalleryController extends BaseController
             throw $e;
         }
 
-        // Presmerovanie do albumu
-        return $this->redirect(
-            $this->url('home.album', [
-                'year' => $eventYear->getYear()
-            ])
-        );
+        $albumUrl = $this->url('home.album', [
+            'year' => $eventYear->getYear()
+        ]);
+
+        // Ak ide o AJAX poziadavku, vratime JSON
+        if (
+            ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') ===
+            'XMLHttpRequest'
+        ) {
+            return $this->json([
+                'success' => true,
+                'message' => 'Fotografie boli uspesne nahrate.',
+                'count' => count($validatedFiles),
+                'redirect' => $albumUrl
+            ]);
+        }
+
+// Bezny formular bude fungovat aj bez JavaScriptu
+        return $this->redirect($albumUrl);
+
     }
 
 

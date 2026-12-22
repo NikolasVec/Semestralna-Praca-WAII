@@ -47,12 +47,6 @@ class HomeController extends BaseController
     }
 
 
-    public function registration(Request $request): Response
-    {
-        return $this->html();
-    }
-
-
     /**
      * Displays the contact page.
      *
@@ -71,37 +65,124 @@ class HomeController extends BaseController
         return $this->html();
     }
 
+
+    public function registration(Request $request): Response
+    {
+        return $this->html([
+            'errorMessage' => null,
+            'old' => []
+        ]);
+    }
+
+
     public function register(Request $request): Response
     {
         if (!$request->isPost()) {
             throw new \Framework\Http\HttpException(405);
         }
 
-        // Nacitanie udajov z registracneho formulara
+        // Nacitanie udajov z formulara
         $firstName = trim((string)$request->post('first_name'));
         $lastName = trim((string)$request->post('last_name'));
         $email = trim((string)$request->post('email'));
         $birthDate = (string)$request->post('birth_date');
         $category = (string)$request->post('category');
 
-        // Zakladna kontrola udajov
-        if ($firstName === '' || $lastName === '' ||
-            !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-            !\DateTimeImmutable::createFromFormat('!Y-m-d', $birthDate)) {
-            throw new \Framework\Http\HttpException(400);
+        // Zachovanie zadanych udajov pri chybe
+        $old = [
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'email' => $email,
+            'birth_date' => $birthDate,
+            'category' => $category
+        ];
+
+        // Pomocna funkcia na zobrazenie chyby
+        $showError = function (string $message) use ($old): Response {
+            return $this->html([
+                'errorMessage' => $message,
+                'old' => $old
+            ], 'registration');
+        };
+
+        // 1. Kontrola mena
+        if (
+            mb_strlen($firstName) < 2 ||
+            mb_strlen($firstName) > 100
+        ) {
+            return $showError(
+                'Meno musí obsahovať 2 až 100 znakov.'
+            );
         }
 
+        // 2. Kontrola priezviska
+        if (
+            mb_strlen($lastName) < 2 ||
+            mb_strlen($lastName) > 100
+        ) {
+            return $showError(
+                'Priezvisko musí obsahovať 2 až 100 znakov.'
+            );
+        }
+
+        // 3. Kontrola e-mailu
+        if (
+            strlen($email) > 150 ||
+            !filter_var($email, FILTER_VALIDATE_EMAIL)
+        ) {
+            return $showError(
+                'Zadaná e-mailová adresa nie je platná.'
+            );
+        }
+
+        // 4. Kontrola datumu narodenia
+        $date = \DateTimeImmutable::createFromFormat(
+            '!Y-m-d',
+            $birthDate
+        );
+
+        $dateErrors = \DateTimeImmutable::getLastErrors();
+
+        if (
+            $date === false ||
+            $date->format('Y-m-d') !== $birthDate ||
+            (
+                $dateErrors !== false &&
+                (
+                    $dateErrors['warning_count'] > 0 ||
+                    $dateErrors['error_count'] > 0
+                )
+            )
+        ) {
+            return $showError(
+                'Zadaj platný dátum narodenia.'
+            );
+        }
+
+        // Datum nesmie byt v buducnosti
+        $today = new \DateTimeImmutable('today');
+
+        if ($date > $today) {
+            return $showError(
+                'Dátum narodenia nemôže byť v budúcnosti.'
+            );
+        }
+
+        // 5. Kontrola kategorie
         if (!in_array($category, ['muž', 'žena'], true)) {
-            throw new \Framework\Http\HttpException(400);
+            return $showError(
+                'Vyber platnú kategóriu.'
+            );
         }
 
-
-// Nacitame rocniky od najnovsieho
-        $years = EventYear::getAll(orderBy: 'year DESC');
+        // 6. Nacitanie rocnikov
+        $years = EventYear::getAll(
+            orderBy: 'year DESC'
+        );
 
         $yearId = null;
 
-// Najdeme najnovsi otvoreny rocnik
+        // Najdeme najnovsi otvoreny rocnik
         foreach ($years as $year) {
             if ($year->getIsClosed() === 0) {
                 $yearId = $year->getId();
@@ -109,13 +190,14 @@ class HomeController extends BaseController
             }
         }
 
-// Ak neexistuje otvoreny rocnik, registraciu zamietneme
+        // Ak neexistuje otvoreny rocnik
         if ($yearId === null) {
-            throw new \Framework\Http\HttpException(400);
+            return $showError(
+                'Registrácia momentálne nie je otvorená.'
+            );
         }
 
-
-        // Vytvorime noveho ucastnika
+        // 7. Vytvorenie ucastnika
         $participant = new Participant();
 
         $participant->setFirstName($firstName);
@@ -126,12 +208,15 @@ class HomeController extends BaseController
         $participant->setEventYearId($yearId);
         $participant->setTime(null);
 
-        // Ulozenie cez ORM
+        // Ulozenie do databazy
         $participant->save();
 
-        // Presmerovanie na potvrdenie registracie
-        return $this->redirect($this->url('home.success'));
+        // Uspesna registracia
+        return $this->redirect(
+            $this->url('home.success')
+        );
     }
+
 
     public function results(Request $request): Response
     {
@@ -164,6 +249,114 @@ class HomeController extends BaseController
         ]);
     }
 
+    public function searchResults(Request $request): Response
+    {
+        // Vstupy z URL
+        $year = filter_var(
+            $request->get('year'),
+            FILTER_VALIDATE_INT
+        );
+
+        $search = trim((string)$request->get('search'));
+        $category = (string)($request->get('category') ?? 'all');
+
+        // Kontrola vstupov
+        if (
+            $year === false ||
+            $year === null ||
+            $year < 1 ||
+            mb_strlen($search) > 100 ||
+            !in_array($category, ['all', 'muž', 'žena'], true)
+        ) {
+            throw new \Framework\Http\HttpException(400);
+        }
+
+        // Najdeme pozadovany rocnik
+        $eventYear = EventYear::getAll(
+            '`year` = ?',
+            [$year]
+        )[0] ?? null;
+
+        // Vysledky zobrazujeme iba pre uzatvorene rocniky
+        if (
+            $eventYear === null ||
+            $eventYear->getIsClosed() !== 1
+        ) {
+            throw new \Framework\Http\HttpException(404);
+        }
+
+        // Nacitame ucastnikov z databazy
+        $participants = Participant::getAll(
+            '`event_year_id` = ?',
+            [$eventYear->getId()]
+        );
+
+
+// Najskor zoradime VSETKYCH ucastnikov podla casu
+        usort($participants, function ($a, $b) {
+            $timeA = $a->getTime();
+            $timeB = $b->getTime();
+
+            if (empty($timeA) && empty($timeB)) {
+                return 0;
+            }
+
+            if (empty($timeA)) {
+                return 1;
+            }
+
+            if (empty($timeB)) {
+                return -1;
+            }
+
+            return strcmp($timeA, $timeB);
+        });
+
+        $results = [];
+        $position = 0;
+
+// Poradie pridelime este PRED filtrovanim
+        foreach ($participants as $participant) {
+
+            $time = $participant->getTime();
+
+            if (!empty($time)) {
+                $position++;
+            }
+
+            $fullName = $participant->getFirstName()
+                . ' ' . $participant->getLastName();
+
+            // Filtrovanie mena
+            if (
+                $search !== '' &&
+                mb_stripos($fullName, $search, 0, 'UTF-8') === false
+            ) {
+                continue;
+            }
+
+            // Filtrovanie kategorie
+            if (
+                $category !== 'all' &&
+                $participant->getCategory() !== $category
+            ) {
+                continue;
+            }
+
+            $results[] = [
+                'position' => !empty($time) ? $position : null,
+                'name' => $fullName,
+                'category' => $participant->getCategory(),
+                'time' => $time
+            ];
+        }
+
+        return $this->json([
+            'year' => $year,
+            'results' => $results
+        ]);
+
+    }
 
     public function map(Request $request): Response
     {
