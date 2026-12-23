@@ -27,10 +27,15 @@ $yearId = $yearId ?? '';
         <?php endif; ?>
 
         <label for="first_name">Meno</label>
-        <input type="text" id="first_name"
-               name="first_name"
-               value="<?= e($participant?->getFirstName() ?? '') ?>"
-               required>
+        <input
+                type="text"
+                id="first_name"
+                name="first_name"
+                minlength="2"
+                maxlength="100"
+                value="<?= e($participant?->getFirstName() ?? '') ?>"
+                required
+        >
 
         <label for="last_name">Priezvisko</label>
         <input type="text" id="last_name"

@@ -43,7 +43,15 @@ class CheckpointController extends BaseController
             throw new HttpException(405);
         }
 
-        $id = (int)$request->post('id');
+        $idInput = $request->post('id');
+
+        $id = ($idInput === null || $idInput === '')
+            ? 0
+            : filter_var($idInput, FILTER_VALIDATE_INT);
+
+        if ($id === false || $id < 0) {
+            throw new HttpException(400);
+        }
 
         $name = trim((string)$request->post('name'));
         $description = trim((string)$request->post('description'));
@@ -59,20 +67,31 @@ class CheckpointController extends BaseController
         $sortInput = $request->post('sort_order');
         $type = (string)$request->post('type');
 
+
+// Prisna kontrola poradia
+        $sortOrder = filter_var(
+            $sortInput,
+            FILTER_VALIDATE_INT
+        );
+
+// Kontrola udajov stanovista
         if (
-            $name === '' ||
+            mb_strlen($name) < 2 ||
             mb_strlen($name) > 100 ||
+            mb_strlen($description) > 1000 ||
             !is_numeric($xInput) ||
             !is_numeric($yInput) ||
-            filter_var($sortInput, FILTER_VALIDATE_INT) === false ||
+            $sortOrder === false ||
+            $sortOrder < 0 ||
+            $sortOrder > 99 ||
             !in_array($type, ['start', 'stanoviste', 'ciel'], true)
         ) {
             throw new HttpException(400);
         }
 
+
         $x = (float)$xInput;
         $y = (float)$yInput;
-        $sortOrder = (int)$sortInput;
 
         if (
             !is_finite($x) ||

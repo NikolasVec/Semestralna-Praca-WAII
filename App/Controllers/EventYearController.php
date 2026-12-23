@@ -71,23 +71,39 @@ class EventYearController extends BaseController
             throw new \Framework\Http\HttpException(405);
         }
 
-        // Získame rok z formulára
-        $year = (int)$request->post('year');
-        $id = (int)$request->post('id');
-        $isClosed = (int)$request->post('is_closed');
+// Nacitanie hodnot z formulara
+        $yearInput = $request->post('year');
+        $idInput = $request->post('id');
+        $isClosedInput = $request->post('is_closed');
 
-        if (!in_array($isClosed, [0, 1], true)) {
-            throw new \Framework\Http\HttpException(400);
-        }
+// Prisna kontrola roka
+        $year = filter_var(
+            $yearInput,
+            FILTER_VALIDATE_INT
+        );
 
-        // Kontrola správnosti roka
-        if ($year < 2000 || $year > 2100) {
-            throw new \Framework\Http\HttpException(400);
-        }
+// ID je nepovinne pri vytvarani rocnika
+        $id = ($idInput === null || $idInput === '')
+            ? 0
+            : filter_var($idInput, FILTER_VALIDATE_INT);
 
-        // Skontrolujeme, či nový rok už existuje
-        if ($year !== $id && EventYear::getOne($year) !== null) {
-            throw new \Framework\Http\HttpException(400);
+// Kontrola stavu rocnika
+        $isClosed = filter_var(
+            $isClosedInput,
+            FILTER_VALIDATE_INT
+        );
+
+        if (
+            $year === false ||
+            $year === null ||
+            $year < 2000 ||
+            $year > 2100 ||
+            $id === false ||
+            $id < 0 ||
+            $isClosed === false ||
+            !in_array($isClosed, [0, 1], true)
+        ) {
+            throw new HttpException(400);
         }
 
         if ($id > 0) {

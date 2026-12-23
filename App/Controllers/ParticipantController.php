@@ -89,22 +89,70 @@ class ParticipantController extends BaseController
 
 
         // Základná kontrola povinných údajov
-        if ($firstName === '' || $lastName === '' ||
-            !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-            !\DateTimeImmutable::createFromFormat('!Y-m-d', $birthDate) ||
-            $year <= 0) {
-            throw new \Framework\Http\HttpException(400);
+        // 1. Meno a priezvisko
+        if (
+            mb_strlen($firstName) < 2 ||
+            mb_strlen($firstName) > 100 ||
+            mb_strlen($lastName) < 2 ||
+            mb_strlen($lastName) > 100
+        ) {
+            throw new HttpException(400);
         }
 
-        if ($time !== '' &&
-            !preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $time)) {
-            throw new \Framework\Http\HttpException(400);
+        // 2. Email
+        if (
+            strlen($email) > 150 ||
+            !filter_var($email, FILTER_VALIDATE_EMAIL)
+        ) {
+            throw new HttpException(400);
         }
 
+        // 3. Datum narodenia
+        $date = \DateTimeImmutable::createFromFormat(
+            '!Y-m-d',
+            $birthDate
+        );
+
+        $dateErrors = \DateTimeImmutable::getLastErrors();
+
+        if (
+            $date === false ||
+            $date->format('Y-m-d') !== $birthDate ||
+            (
+                $dateErrors !== false &&
+                (
+                    $dateErrors['warning_count'] > 0 ||
+                    $dateErrors['error_count'] > 0
+                )
+            ) ||
+            $date > new \DateTimeImmutable('today')
+        ) {
+            throw new HttpException(400);
+        }
+
+        // 4. Kategoria
         if (!in_array($category, ['muž', 'žena'], true)) {
-            throw new \Framework\Http\HttpException(400);
+            throw new HttpException(400);
         }
 
+        // 5. Overenie existujuceho rocnika
+        if (
+            $year <= 0 ||
+            EventYear::getOne($year) === null
+        ) {
+            throw new HttpException(400);
+        }
+
+        // 6. Kontrola dosiahnuteho casu
+        if (
+            $time !== '' &&
+            !preg_match(
+                '/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/',
+                $time
+            )
+        ) {
+            throw new HttpException(400);
+        }
 
         // Zistíme, či ide o úpravu alebo pridanie
         $id = (int)$request->post('id');
@@ -131,7 +179,7 @@ class ParticipantController extends BaseController
 
         $participant->save();
 
-// Návrat na detail ročníka
+        // Návrat na detail ročníka
         $returnYearId = (int)$request->post('return_year_id');
 
         if ($returnYearId > 0 &&
@@ -144,7 +192,7 @@ class ParticipantController extends BaseController
             );
         }
 
-// Bežné pridanie alebo úprava účastníka
+        // Bežné pridanie alebo úprava účastníka
         return $this->redirect($this->url('participant.index'));
     }
 

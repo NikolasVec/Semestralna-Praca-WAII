@@ -28,6 +28,7 @@ $isEdit = $eventYear !== null;
                name="year"
                min="2000"
                max="2100"
+               step="1"
                value="<?= e($eventYear?->getYear() ?? '') ?>"
                required>
 
